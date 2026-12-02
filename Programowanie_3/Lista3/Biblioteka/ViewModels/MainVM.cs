@@ -59,7 +59,12 @@ namespace Biblioteka.ViewModels
                     Autor = "?",
                     KategoriaId = Kategorie.FirstOrDefault()?.Id ?? 1
                 };
-                await ksiazkaRepo.AddAsync(nowa);
+                //5.11 - poprawka w mainVM
+                //VM ignorowal wynik AddSync i polegal na tym , ze repo InMemory
+                // samo ustawia noea.Id. To byl blad w podziale na warstwy - interface
+                //obecnie zwrocic Id, a VM zalezal od szczegolu implementacji
+                // Repo Sql nie zmienia obiektu , wiec Id bierzemy z wymiku
+                nowa.Id = await ksiazkaRepo.AddAsync(nowa);
                 await Odswiez();
                 WybranaKsiazka = Ksiazki.FirstOrDefault(k => k.Id == nowa.Id);
                 Komunikat = "Dodano nowa ksiazke";
