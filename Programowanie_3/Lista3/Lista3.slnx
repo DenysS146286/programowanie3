@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Biblioteka/Biblioteka.csproj" />
+  <Project Path="BibliotekaSQL/BibliotekaSQL.sqlproj" Id="291b43fb-23ae-40c5-bf13-a9e968c3cf4b">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>
