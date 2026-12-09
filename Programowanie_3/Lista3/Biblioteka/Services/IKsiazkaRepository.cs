@@ -9,5 +9,6 @@ namespace Biblioteka.Services
         Task<int> AddAsync(Ksiazka k);
         Task UpdateAsync(Ksiazka k);
         Task DeleteAsync(int id);
+        Task<IReadOnlyList<Ksiazka>> SearchAsync(string fraza); // 6.1
     }
 }

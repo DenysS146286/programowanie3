@@ -70,5 +70,20 @@ namespace Biblioteka.Services
             ksiazki.RemoveAll(x => x.Id == id);
             return Task.CompletedTask;
         }
+
+        // 6.1 - wyszukiwanie w pamieci
+        public Task<IReadOnlyList<Ksiazka>> SearchAsync(string fraza)
+        {
+            List<Ksiazka> wynik = new List<Ksiazka>();
+            foreach (Ksiazka k in ksiazki)
+            {
+                if (k.Tytul.Contains(fraza, StringComparison.OrdinalIgnoreCase) ||
+    k.Autor.Contains(fraza, StringComparison.OrdinalIgnoreCase))
+                {
+                    wynik.Add(Kopia(k));
+                }
+            }
+            return Task.FromResult((IReadOnlyList<Ksiazka>)wynik);
+        }
     }
 }

@@ -25,6 +25,7 @@ namespace Biblioteka.ViewModels
         // ===== Wlasciwosci (generator robi z pol publiczne wlasciwosci) =====
         [ObservableProperty] private ObservableCollection<Ksiazka> ksiazki = new();
         [ObservableProperty] private ObservableCollection<Kategoria> kategorie = new();
+        [ObservableProperty] private string fraza = ""; // 6.1 - fraza do wyszukiwania
         [ObservableProperty] private string komunikat = "Gotowe";
 
         [ObservableProperty]
@@ -36,9 +37,17 @@ namespace Biblioteka.ViewModels
         [RelayCommand]
         private async Task Odswiez()
         {
+            await Task.Delay(2000); // TEST 6.3 dla progress bar
             try
             {
-                Ksiazki = new ObservableCollection<Ksiazka>(await ksiazkaRepo.GetAllAsync());
+                // 6.1 - pusta fraza = wszystkie, inaczej wyszukiwanie
+                IReadOnlyList<Ksiazka> lista;
+                if (string.IsNullOrWhiteSpace(Fraza))
+                    lista = await ksiazkaRepo.GetAllAsync();
+                else
+                    lista = await ksiazkaRepo.SearchAsync(Fraza.Trim());
+                Ksiazki = new ObservableCollection<Ksiazka>(lista);
+
                 Kategorie = new ObservableCollection<Kategoria>(await kategoriaRepo.GetAllAsync());
                 Komunikat = $"Wczytano {Ksiazki.Count} ksiazek";
             }

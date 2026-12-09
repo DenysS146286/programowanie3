@@ -161,5 +161,27 @@ namespace Biblioteka.Services
             k.KategoriaNazwa = r.GetString(6);
             return k;
         }
+        // 6.1 - LIKE @fraza, znaki % dodajemy w C#, nie w tresci zapytania SQL
+        public async Task<IReadOnlyList<Ksiazka>> SearchAsync(string fraza)
+        {
+            List<Ksiazka> wynik = new List<Ksiazka>();
+            try
+            {
+                using SqlConnection conn = new SqlConnection(connectionString);
+                await conn.OpenAsync();
+                using SqlCommand cmd = new SqlCommand(SelectSql + " WHERE k.Tytul LIKE @fraza OR k.Autor LIKE @fraza", conn);
+                cmd.Parameters.Add("@fraza", SqlDbType.NVarChar, 200).Value = "%" + fraza + "%";
+                using SqlDataReader reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    wynik.Add(Mapuj(reader));
+                }
+            }
+            catch (SqlException ex)
+            {
+                throw new BladBDException(ex);
+            }
+            return wynik;
+        }
     }
 }
