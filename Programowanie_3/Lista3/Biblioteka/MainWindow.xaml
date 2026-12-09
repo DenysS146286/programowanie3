@@ -41,6 +41,11 @@
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                 <Button DockPanel.Dock="Right" Content="Szukaj" Width="80" Margin="8,0,0,0"
                 Command="{Binding OdswiezCommand}" IsDefault="True"/>
+                <ComboBox DockPanel.Dock="Right" Width="130" Margin="8,0,0,0"
+                  ItemsSource="{Binding KategorieFiltr}"
+                  DisplayMemberPath="Nazwa"
+                  SelectedValuePath="Id"
+                  SelectedValue="{Binding FiltrKategoriiId}"/>  
                 <TextBox Text="{Binding Fraza, UpdateSourceTrigger=PropertyChanged}"/>
             </DockPanel>
 

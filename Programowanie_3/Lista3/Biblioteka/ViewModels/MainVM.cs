@@ -27,6 +27,8 @@ namespace Biblioteka.ViewModels
         [ObservableProperty] private ObservableCollection<Kategoria> kategorie = new();
         [ObservableProperty] private string fraza = ""; // 6.1 - fraza do wyszukiwania
         [ObservableProperty] private string komunikat = "Gotowe";
+        [ObservableProperty] private ObservableCollection<Kategoria> kategorieFiltr = new();
+        [ObservableProperty] private  int filtrKategoriiId =0;
 
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(ZapiszCommand))]
@@ -37,18 +39,38 @@ namespace Biblioteka.ViewModels
         [RelayCommand]
         private async Task Odswiez()
         {
-            await Task.Delay(2000); // TEST 6.3 dla progress bar
+            await Task.Delay(1000); // TEST 6.3 dla progress bar
             try
             {
+                // najpierw kategorie - potrzebne do filtra
+                Kategorie = new ObservableCollection<Kategoria>(await kategoriaRepo.GetAllAsync());
+
+                ObservableCollection<Kategoria> filtr = new ObservableCollection<Kategoria>();
+                filtr.Add(new Kategoria { Id = 0, Nazwa = "Wszystkie" });
+                foreach (Kategoria k in Kategorie)
+                {
+                    filtr.Add(k);
+                }
+                KategorieFiltr = filtr;
+
                 // 6.1 - pusta fraza = wszystkie, inaczej wyszukiwanie
                 IReadOnlyList<Ksiazka> lista;
                 if (string.IsNullOrWhiteSpace(Fraza))
                     lista = await ksiazkaRepo.GetAllAsync();
                 else
                     lista = await ksiazkaRepo.SearchAsync(Fraza.Trim());
-                Ksiazki = new ObservableCollection<Ksiazka>(lista);
 
-                Kategorie = new ObservableCollection<Kategoria>(await kategoriaRepo.GetAllAsync());
+                // 6.2 - filtr po kategorii (0 = Wszystkie)
+                ObservableCollection<Ksiazka> wynik = new ObservableCollection<Ksiazka>();
+                foreach (Ksiazka k in lista)
+                {
+                    if (FiltrKategoriiId == 0 || k.KategoriaId == FiltrKategoriiId)
+                    {
+                        wynik.Add(k);
+                    }
+                }
+                Ksiazki = wynik;
+
                 Komunikat = $"Wczytano {Ksiazki.Count} ksiazek";
             }
             catch (Exception ex)
