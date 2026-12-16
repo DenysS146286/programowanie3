@@ -1,38 +1,32 @@
-﻿using Biblioteka.Models;
-using Microsoft.Data.SqlClient;
-using Biblioteka.Services;
+﻿using Biblioteka.Services;
 using Biblioteka.ViewModels;
-using System.Windows;
 using Microsoft.Extensions.Configuration;
+using System.Windows;
 
 namespace Biblioteka
 {
-    /// <summary>
-    /// Interaction logic for App.xaml
-    /// </summary>
     public partial class App : Application
     {
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            // 5.5 - conection string z pliku appsetings.json nie na sztywno w kodzie
+
+            // 5.5 - connection string z pliku appsettings.json, nie na sztywno
             IConfiguration config = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json")
+                .AddJsonFile("appsettings.json", optional: false)
                 .Build();
-
             string cs = config.GetConnectionString("Biblioteka")!;
 
-            // ksiazkaRepo.SymulacjaBlad = true; // 4.7 - tryb testowy: symulacja bledu w repozytorium
-            //repozytoria tworzymy tu, VM dostaje je przez konstruktor
-            IKategoriaRepository kategoriaRepo = new InMemoryKategoriaRepository();
+            // 5.11 - zamiast InMemory... tworzymy Sql...
+            IKategoriaRepository kategoriaRepo = new SqlKategoriaRepository(cs);
             IKsiazkaRepository ksiazkaRepo = new SqlKsiazkaRepository(cs);
             IDialogService dialog = new MessageBoxDailogService();
 
             MainWindow okno = new MainWindow();
-            okno.DataContext = new MainVM(ksiazkaRepo, kategoriaRepo,dialog);
+            okno.KategoriaRepo = kategoriaRepo; // 6.4 - repo dla okna kategorii
+            okno.DataContext = new MainVM(ksiazkaRepo, kategoriaRepo, dialog);
             okno.Show();
         }
     }
-
 }

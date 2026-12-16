@@ -44,3 +44,17 @@ INSERT INTO dbo.Ksiazki (Tytul, Autor, RokWydania, KategoriaId, Przeczytana) VAL
 (N'Historia Polski',               N'Davies',    1981, 4, 0),
 (N'Notatki z historii',            N'Anonim',    NULL, 4, 0);
 GO
+
+CREATE OR ALTER PROCEDURE dbo.StatystykiKategorii
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT c.Nazwa,
+           COUNT(k.Id) AS Wszystkie,
+           SUM(CASE WHEN k.Przeczytana = 1 THEN 1 ELSE 0 END) AS Przeczytane
+    FROM dbo.Kategorie c
+    LEFT JOIN dbo.Ksiazki k ON k.KategoriaId = c.Id
+    GROUP BY c.Nazwa
+    ORDER BY c.Nazwa;
+END
+GO
